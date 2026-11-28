@@ -425,7 +425,9 @@ class Migration extends Cli\LdapApplication
           'fdSupannRessourceLabels', 'fdSupannRessourceSubStates',
           'fdSupannRessourceSubStatesLabels', 'fdSupannCiviliteValues',
           'fdMainPopulationCodeConf', 'fdLocalPopulationCodeConf',
-          'fdSupannConsentementObjects', 'fdSupannConsentementTypes'
+          'fdSupannConsentementObjects', 'fdSupannConsentementTypes',
+          'fdSupannMailPriveTypes', 'fdSupannTelephonePriveTypes',
+          'fdSupannAdressePostalePriveeTypes'
         ]
       );
       $list->assert();
@@ -531,6 +533,22 @@ class Migration extends Cli\LdapApplication
         $ou        = 'ou=consent,ou=supannobjects';
         $ouName    = 'consent';
         echo 'Create ou=consent,ou=supannobjects branch' . "\n";
+        $branchAdd = $this->ldap->add(
+          $ou . ',' . $this->base,
+          [
+            'ou'          => $ouName,
+            'objectClass' => 'organizationalUnit',
+          ]
+        );
+        $branchAdd->assert();
+      } catch (Exception $e) {
+        echo "Exception: " . $e->getMessage() . PHP_EOL;
+      }
+
+      try {
+        $ou        = 'ou=prive,ou=supannobjects';
+        $ouName    = 'prive';
+        echo 'Create ou=prive,ou=supannobjects branch' . "\n";
         $branchAdd = $this->ldap->add(
           $ou . ',' . $this->base,
           [
@@ -925,6 +943,82 @@ class Migration extends Cli\LdapApplication
         "S" => ["SupannVerrouille", "SupannVerrouAdministratif", "SupannVerrouTechnique"]
       ];
 
+      // Add default fdSupannMailPriveTypes
+      $defaultMailPriveTypes = [
+        'PERSO'   => 'Personnel',
+        'PARENTS' => 'Representant Legal',
+        'PRO'     => 'Professionnel',
+        'SECOURS' => 'Urgence',
+        'TEMP'    => 'Temporaire'
+      ];
+
+      foreach ($defaultMailPriveTypes as $name => $label) {
+        $dn    = 'fdSupannName=' . $name .',ou=mail,ou=prive,ou=supannobjects,' . $this->base;
+        echo 'Adding name ' . $dn . "\n";
+        $attrs = [
+          'objectClass'   => 'fdSupannPriveMail',
+          'fdSupannName'  => $name,
+          'fdSupannLabel' => $label,
+        ];
+        try {
+          $result = $this->ldap->add($dn, $attrs);
+          $result->assert();
+        } catch (Exception $e) {
+          echo 'Failed to add default fdSupannMailPriveTypes "' . $dn . '": ' . $e->getMessage() . "\n";
+        }
+      }
+
+      // Add default fdSupannTelephonePriveTypes
+      $defaultTelephonePriveTypes = [
+        'MOBPERSO'    => 'GSM personnel',
+        'FIXEPERSO'   => 'Ligne téléphonique personnelle',
+        'MOBPARENTS'  => 'GSM du représentant légal',
+        'FIXEPARENTS' => 'Ligne téléphonique du représentant légal',
+        'MOBPRO'      => 'GSM Professionnel',
+        'FIXEPRO'     => 'Ligne téléphonique professionnelle',
+        'SECOURS'     => 'Téléphone pour les urgences'
+      ];
+
+      foreach ($defaultTelephonePriveTypes as $name => $label) {
+        $dn    = 'fdSupannName=' . $name .',ou=telephone,ou=prive,ou=supannobjects,' . $this->base;
+        echo 'Adding name ' . $dn . "\n";
+        $attrs = [
+          'objectClass'   => 'fdSupannPriveTelephone',
+          'fdSupannName'  => $name,
+          'fdSupannLabel' => $label,
+        ];
+        try {
+          $result = $this->ldap->add($dn, $attrs);
+          $result->assert();
+        } catch (Exception $e) {
+          echo 'Failed to add default fdSupannTelephonePriveTypes "' . $dn . '": ' . $e->getMessage() . "\n";
+        }
+      }
+
+      // Add default fdSupannAdressePostalePriveTypes
+      $defaultAdressePostalePriveTypes = [
+        'PERSO'   => 'Personnel',
+        'PARENTS' => 'Représentant légal',
+        'PRO'     => 'Professionnel',
+        'TEMP'    => 'Temporaire'
+      ];
+
+      foreach ($defaultAdressePostalePriveTypes as $name => $label) {
+        $dn    = 'fdSupannName=' . $name .',ou=adressePostale,ou=prive,ou=supannobjects,' . $this->base;
+        echo 'Adding name ' . $dn . "\n";
+        $attrs = [
+          'objectClass'   => 'fdSupannPriveAdressePostale',
+          'fdSupannName'  => $name,
+          'fdSupannLabel' => $label,
+        ];
+        try {
+          $result = $this->ldap->add($dn, $attrs);
+          $result->assert();
+        } catch (Exception $e) {
+          echo 'Failed to add default fdSupannAdressePostalePriveTypes "' . $dn . '": ' . $e->getMessage() . "\n";
+        }
+      }
+
       // Complete the substateLabels with fdSupannRessourceSubStatesLabels
       if ($list->count() > 0) {
         echo 'Complete substateLabels with fdSupannRessourceSubStatesLabels' . "\n";
@@ -1083,6 +1177,45 @@ class Migration extends Cli\LdapApplication
                       'fdSupannLabel'              => $label,
                     ];
                     echo 'Adding consent type ' . $dn . "\n";
+                    $result = $this->ldap->add($dn, $attrs);
+                    $result->assert();
+                  } else if ($key == 'fdSupannMailPriveTypes') {
+                    $name  = explode(':', $entry)[0];
+                    $label = explode(':', $entry)[1];
+
+                    $dn    = 'fdSupannName=' . $name .',ou=mail,ou=prive,ou=supannobjects,' . $this->base;
+                    $attrs = [
+                      'objectClass'                => 'fdSupannPriveMail',
+                      'fdSupannConsentTypeName'    => $name,
+                      'fdSupannLabel'              => $label,
+                    ];
+                    echo 'Adding fdSupannMailPriveTypes type ' . $dn . "\n";
+                    $result = $this->ldap->add($dn, $attrs);
+                    $result->assert();
+                  } else if ($key == 'fdSupannTelephonePriveTypes') {
+                    $name  = explode(':', $entry)[0];
+                    $label = explode(':', $entry)[1];
+
+                    $dn    = 'fdSupannName=' . $name .',ou=telephone,ou=prive,ou=supannobjects,' . $this->base;
+                    $attrs = [
+                      'objectClass'                => 'fdSupannPriveTelephone',
+                      'fdSupannConsentTypeName'    => $name,
+                      'fdSupannLabel'              => $label,
+                    ];
+                    echo 'Adding fdSupannTelephonePriveTypes type ' . $dn . "\n";
+                    $result = $this->ldap->add($dn, $attrs);
+                    $result->assert();
+                  } else if ($key == 'fdSupannAdressePostalePriveeTypes') {
+                    $name  = explode(':', $entry)[0];
+                    $label = explode(':', $entry)[1];
+
+                    $dn    = 'fdSupannName=' . $name .',ou=adressePostale,ou=prive,ou=supannobjects,' . $this->base;
+                    $attrs = [
+                      'objectClass'                => 'fdSupannPriveAdressePostale',
+                      'fdSupannConsentTypeName'    => $name,
+                      'fdSupannLabel'              => $label,
+                    ];
+                    echo 'Adding fdSupannAdressePostalePriveeTypes type ' . $dn . "\n";
                     $result = $this->ldap->add($dn, $attrs);
                     $result->assert();
                   }
