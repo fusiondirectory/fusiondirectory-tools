@@ -427,7 +427,8 @@ class Migration extends Cli\LdapApplication
           'fdMainPopulationCodeConf', 'fdLocalPopulationCodeConf',
           'fdSupannConsentementObjects', 'fdSupannConsentementTypes',
           'fdSupannMailPriveTypes', 'fdSupannTelephonePriveTypes',
-          'fdSupannAdressePostalePriveeTypes'
+          'fdSupannAdressePostalePriveeTypes', 'fdSupannCMSTypes',
+          'fdSupannCMSSources', 'fdSupannCMSFormats', 'fdSupannCMSAppDomains'
         ]
       );
       $list->assert();
@@ -549,6 +550,70 @@ class Migration extends Cli\LdapApplication
         $ou        = 'ou=prive,ou=supannobjects';
         $ouName    = 'prive';
         echo 'Create ou=prive,ou=supannobjects branch' . "\n";
+        $branchAdd = $this->ldap->add(
+          $ou . ',' . $this->base,
+          [
+            'ou'          => $ouName,
+            'objectClass' => 'organizationalUnit',
+          ]
+        );
+        $branchAdd->assert();
+      } catch (Exception $e) {
+        echo "Exception: " . $e->getMessage() . PHP_EOL;
+      }
+
+      try {
+        $ou        = 'ou=mail,ou=prive,ou=supannobjects';
+        $ouName    = 'mail';
+        echo 'Create ou=mail,ou=prive,ou=supannobjects branch' . "\n";
+        $branchAdd = $this->ldap->add(
+          $ou . ',' . $this->base,
+          [
+            'ou'          => $ouName,
+            'objectClass' => 'organizationalUnit',
+          ]
+        );
+        $branchAdd->assert();
+      } catch (Exception $e) {
+        echo "Exception: " . $e->getMessage() . PHP_EOL;
+      }
+
+      try {
+        $ou        = 'ou=telephone,ou=prive,ou=supannobjects';
+        $ouName    = 'telephone';
+        echo 'Create ou=telephone,ou=prive,ou=supannobjects branch' . "\n";
+        $branchAdd = $this->ldap->add(
+          $ou . ',' . $this->base,
+          [
+            'ou'          => $ouName,
+            'objectClass' => 'organizationalUnit',
+          ]
+        );
+        $branchAdd->assert();
+      } catch (Exception $e) {
+        echo "Exception: " . $e->getMessage() . PHP_EOL;
+      }
+
+      try {
+        $ou        = 'ou=adressePostale,ou=prive,ou=supannobjects';
+        $ouName    = 'adressePostale';
+        echo 'Create ou=adressePostale,ou=prive,ou=supannobjects branch' . "\n";
+        $branchAdd = $this->ldap->add(
+          $ou . ',' . $this->base,
+          [
+            'ou'          => $ouName,
+            'objectClass' => 'organizationalUnit',
+          ]
+        );
+        $branchAdd->assert();
+      } catch (Exception $e) {
+        echo "Exception: " . $e->getMessage() . PHP_EOL;
+      }
+
+      try {
+        $ou        = 'ou=cms,ou=supannobjects';
+        $ouName    = 'cms';
+        echo 'Create ou=cms,ou=supannobjects branch' . "\n";
         $branchAdd = $this->ldap->add(
           $ou . ',' . $this->base,
           [
@@ -1019,6 +1084,55 @@ class Migration extends Cli\LdapApplication
         }
       }
 
+      // Add default fdSupannObjectCMSType
+      $defaultfdSupannObjectCMSTypes = [
+        'etudiant'    => 'étudiant',
+        'personnel'   => 'professionnelle',
+        'visiteur'    => 'visiteur, anonyme',
+        'invite'      => 'invité, nominative',
+        'lecteur'     => 'lecteur de bibliothèque',
+        'prestataire' => 'prestataire de services',
+        'vehicule'    => 'véhicule',
+        'externe'     => 'externe',
+      ];
+
+      foreach ($defaultfdSupannObjectCMSTypes as $name => $label) {
+        $dn    = 'fdSupannName=' . $name .',ou=cms,ou=supannobjects,' . $this->base;
+        echo 'Adding name ' . $dn . "\n";
+        $attrs = [
+          'objectClass'   => 'fdSupannObjectCMSType',
+          'fdSupannName'  => $name,
+          'fdSupannLabel' => $label,
+        ];
+        try {
+          $result = $this->ldap->add($dn, $attrs);
+          $result->assert();
+        } catch (Exception $e) {
+          echo 'Failed to add default fdSupannObjectCMSTypes "' . $dn . '": ' . $e->getMessage() . "\n";
+        }
+      }
+
+      // Add default fdSupannObjectCMSType
+      $defaultfdSupannObjectCMSFormats = [
+        'MIFARE:XLSB' => 'Mifare XLSB',
+      ];
+
+      foreach ($defaultfdSupannObjectCMSFormats as $name => $label) {
+        $dn    = 'fdSupannName=' . $name .',ou=cms,ou=supannobjects,' . $this->base;
+        echo 'Adding name ' . $dn . "\n";
+        $attrs = [
+          'objectClass'   => 'fdSupannObjectCMSFormat',
+          'fdSupannName'  => $name,
+          'fdSupannLabel' => $label,
+        ];
+        try {
+          $result = $this->ldap->add($dn, $attrs);
+          $result->assert();
+        } catch (Exception $e) {
+          echo 'Failed to add default fdSupannObjectCMSFormats "' . $dn . '": ' . $e->getMessage() . "\n";
+        }
+      }
+
       // Complete the substateLabels with fdSupannRessourceSubStatesLabels
       if ($list->count() > 0) {
         echo 'Complete substateLabels with fdSupannRessourceSubStatesLabels' . "\n";
@@ -1186,7 +1300,7 @@ class Migration extends Cli\LdapApplication
                     $dn    = 'fdSupannName=' . $name .',ou=mail,ou=prive,ou=supannobjects,' . $this->base;
                     $attrs = [
                       'objectClass'                => 'fdSupannPriveMail',
-                      'fdSupannConsentTypeName'    => $name,
+                      'fdSupannName'               => $name,
                       'fdSupannLabel'              => $label,
                     ];
                     echo 'Adding fdSupannMailPriveTypes type ' . $dn . "\n";
@@ -1199,7 +1313,7 @@ class Migration extends Cli\LdapApplication
                     $dn    = 'fdSupannName=' . $name .',ou=telephone,ou=prive,ou=supannobjects,' . $this->base;
                     $attrs = [
                       'objectClass'                => 'fdSupannPriveTelephone',
-                      'fdSupannConsentTypeName'    => $name,
+                      'fdSupannName'               => $name,
                       'fdSupannLabel'              => $label,
                     ];
                     echo 'Adding fdSupannTelephonePriveTypes type ' . $dn . "\n";
@@ -1212,10 +1326,62 @@ class Migration extends Cli\LdapApplication
                     $dn    = 'fdSupannName=' . $name .',ou=adressePostale,ou=prive,ou=supannobjects,' . $this->base;
                     $attrs = [
                       'objectClass'                => 'fdSupannPriveAdressePostale',
-                      'fdSupannConsentTypeName'    => $name,
+                      'fdSupannName'               => $name,
                       'fdSupannLabel'              => $label,
                     ];
                     echo 'Adding fdSupannAdressePostalePriveeTypes type ' . $dn . "\n";
+                    $result = $this->ldap->add($dn, $attrs);
+                    $result->assert();
+                  } else if ($key == 'fdSupannCMSTypes') {
+                    $name  = explode(';', $entry)[0];
+                    $label = explode(';', $entry)[1];
+
+                    $dn    = 'fdSupannName=' . $name .',ou=cms,ou=supannobjects,' . $this->base;
+                    $attrs = [
+                      'objectClass'                => 'fdSupannObjectCMSType',
+                      'fdSupannName'               => $name,
+                      'fdSupannLabel'              => $label,
+                    ];
+                    echo 'Adding fdSupannObjectCMSType type ' . $dn . "\n";
+                    $result = $this->ldap->add($dn, $attrs);
+                    $result->assert();
+                  } else if ($key == 'fdSupannCMSSources') {
+                    $name  = $entry;
+                    $label = $entry;
+
+                    $dn    = 'fdSupannName=' . $name .',ou=cms,ou=supannobjects,' . $this->base;
+                    $attrs = [
+                      'objectClass'                => 'fdSupannObjectCMSSource',
+                      'fdSupannName'               => $name,
+                      'fdSupannLabel'              => $label,
+                    ];
+                    echo 'Adding fdSupannObjectCMSSource type ' . $dn . "\n";
+                    $result = $this->ldap->add($dn, $attrs);
+                    $result->assert();
+                  } else if ($key == 'fdSupannCMSFormats') {
+                    $name  = explode(';', $entry)[0];
+                    $label = explode(';', $entry)[1];
+
+                    $dn    = 'fdSupannName=' . $name .',ou=cms,ou=supannobjects,' . $this->base;
+                    $attrs = [
+                      'objectClass'                => 'fdSupannObjectCMSFormat',
+                      'fdSupannName'               => $name,
+                      'fdSupannLabel'              => $label,
+                    ];
+                    echo 'Adding fdSupannCMSFormats type ' . $dn . "\n";
+                    $result = $this->ldap->add($dn, $attrs);
+                    $result->assert();
+                  } else if ($key == 'fdSupannCMSAppDomains') {
+                    $name  = explode(';', $entry)[0];
+                    $label = explode(';', $entry)[1];
+
+                    $dn    = 'fdSupannName=' . $name . ':' . $label .',ou=cms,ou=supannobjects,' . $this->base;
+                    $attrs = [
+                      'objectClass'                => 'fdSupannObjectCMSAppDomain',
+                      'fdSupannName'               => $name . ':' . $label,
+                      'fdSupannLabel'              => $label,
+                    ];
+                    echo 'Adding fdSupannCMSAppDomains type ' . $dn . "\n";
                     $result = $this->ldap->add($dn, $attrs);
                     $result->assert();
                   }
