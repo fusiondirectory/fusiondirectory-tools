@@ -835,6 +835,7 @@ EOF;
     } else if ($name == 'orchestrator') {
         $apache_config_dirs = [
           $this->vars['orchestrator_srv_dir'],
+          $this->vars['fd_cache'] . '/' . $this->vars['orchestrator_mail_dir'],
         ];
 
         foreach ($apache_config_dirs as $dir) {
