@@ -1578,6 +1578,54 @@ class Migration extends Cli\LdapApplication
           $name        = $fields[0];
           $label       = $fields[1];
           $objectClass = "fdSupannEtablissement";
+        } else if (strpos($filename, "etuetape") !== FALSE) {
+          // EtuEtape
+          try {
+            $ou        = 'ou=etuEtape';
+            $ouName    = 'etuEtape';
+            echo 'Create ou=etuEtape branch' . "\n";
+            $branchAdd = $this->ldap->add(
+              $ou . ',ou=supannlists,' . $this->base,
+              [
+                'ou'          => $ouName,
+                'objectClass' => 'organizationalUnit',
+              ]
+            );
+            $branchAdd->assert();
+          } catch (Exception $e) {
+            echo "Exception: " . $e->getMessage() . PHP_EOL;
+          }
+
+          $type        = explode('_', $filename)[0];
+          $prefix      = explode('_', $filename)[1];
+          $rdn         = "ou=etuEtape,ou=supannlists,";
+          $name        = $fields[0];
+          $label       = $fields[1];
+          $objectClass = "fdSupannEtuEtape";
+        } else if (strpos($filename, "etuelementpedagogique") !== FALSE) {
+          // EtuEtape
+          try {
+            $ou        = 'ou=etuElementPedagogique';
+            $ouName    = 'etuElementPedagogique';
+            echo 'Create ou=etuElementPedagogique branch' . "\n";
+            $branchAdd = $this->ldap->add(
+              $ou . ',ou=supannlists,' . $this->base,
+              [
+                'ou'          => $ouName,
+                'objectClass' => 'organizationalUnit',
+              ]
+            );
+            $branchAdd->assert();
+          } catch (Exception $e) {
+            echo "Exception: " . $e->getMessage() . PHP_EOL;
+          }
+
+          $type        = explode('_', $filename)[0];
+          $prefix      = explode('_', $filename)[1];
+          $rdn         = "ou=etuElementPedagogique,ou=supannlists,";
+          $name        = $fields[0];
+          $label       = $fields[1];
+          $objectClass = "fdSupannEtuElementPedagogique";
         } else if (strpos($filename, "eturegimeinscription") !== FALSE) {
           // EtuRegimeInscription
           try {
