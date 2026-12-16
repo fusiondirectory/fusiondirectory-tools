@@ -741,11 +741,6 @@ define("TEMP_DIR", "{$this->vars['fd_cache']}/{$this->vars['tmp_dir']}/"); /* Fu
 define("CONFIG_TEMPLATE_DIR", "{$this->vars['fd_cache']}/{$this->vars['template_dir']}/"); /* FusionDirectory template directory */
 
 /*!
- * \brief Directory containing the vacation files
- */
-define("SUPANN_DIR", "{$this->vars['fd_config_dir']}/supann/"); /* FusionDirectory supann template directory */
-
-/*!
  * \brief name of the class.cache file
  */
 define("CLASS_CACHE", "{$this->vars['class_cache']}"); /* name of the class cache */
