@@ -741,11 +741,6 @@ define("TEMP_DIR", "{$this->vars['fd_cache']}/{$this->vars['tmp_dir']}/"); /* Fu
 define("CONFIG_TEMPLATE_DIR", "{$this->vars['fd_cache']}/{$this->vars['template_dir']}/"); /* FusionDirectory template directory */
 
 /*!
- * \brief Directory containing the fai logs
- */
-define("FAI_LOG_DIR", "{$this->vars['fd_cache']}/{$this->vars['fai_log_dir']}/"); /* FusionDirectory fai directory */
-
-/*!
  * \brief Directory containing the vacation files
  */
 define("SUPANN_DIR", "{$this->vars['fd_config_dir']}/supann/"); /* FusionDirectory supann template directory */
@@ -821,7 +816,6 @@ EOF;
           $this->vars['fd_log_dir'],
           $this->vars['fd_cache'],
           $this->vars['fd_cache'] . '/' . $this->vars['tmp_dir'],
-          $this->vars['fd_cache'] . '/' . $this->vars['fai_log_dir'],
           $this->vars['fd_cache'] . '/' . $this->vars['template_dir'],
         ];
 
@@ -1013,19 +1007,6 @@ EOF;
         } else {
           echo 'Skipping…' . "\n";
         }
-      }
-    }
-
-    /* Search for workstations and object groups */
-    $faiclasses = $this->ldap->search($this->base, '(&(FAIclass=*)(!(objectClass~=FAIprofile)))');
-    $faiclasses->assert();
-    foreach ($faiclasses as $dn => $entry) {
-      $faiclass = $entry['FAIclass'][0];
-      $profiles = explode(' ', $faiclass);
-      if (count($profiles) > 2) {
-        printf('! System or group "%s" have more than one FAI profile : %s' . "\n", $entry['cn'][0], $faiclass);
-      } elseif (count($profiles) < 2) {
-        printf('! System or group "%s" have no release set in its FAIclass : %s' . "\n", $entry['cn'][0], $faiclass);
       }
     }
 
