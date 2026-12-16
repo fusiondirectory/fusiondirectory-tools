@@ -736,11 +736,6 @@ define("LOCALE_DIR", "{$this->vars['fd_cache']}/{$this->vars['locale_cache_dir']
 define("TEMP_DIR", "{$this->vars['fd_cache']}/{$this->vars['tmp_dir']}/"); /* FusionDirectory tmp directory */
 
 /*!
- * \brief Directory containing the configuration template
- */
-define("CONFIG_TEMPLATE_DIR", "{$this->vars['fd_cache']}/{$this->vars['template_dir']}/"); /* FusionDirectory template directory */
-
-/*!
  * \brief name of the class.cache file
  */
 define("CLASS_CACHE", "{$this->vars['class_cache']}"); /* name of the class cache */
@@ -811,7 +806,6 @@ EOF;
           $this->vars['fd_log_dir'],
           $this->vars['fd_cache'],
           $this->vars['fd_cache'] . '/' . $this->vars['tmp_dir'],
-          $this->vars['fd_cache'] . '/' . $this->vars['template_dir'],
         ];
 
         foreach ($root_config_dirs as $dir) {
