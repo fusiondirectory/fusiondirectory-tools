@@ -729,6 +729,11 @@ define("CACHE_DIR", "{$this->vars['fd_cache']}/"); /* FusionDirectory var direct
 define("LOCALE_DIR", "{$this->vars['fd_cache']}/{$this->vars['locale_cache_dir']}/"); /* FusionDirectory locale directory */
 
 /*!
+ * \brief Global html mail template directory
+ */
+define("MAIL_HTML_DIR", "{$this->vars['fd_cache']}/{$this->vars['orchestrator_mail_dir']}/"); /* FusionDirectory tmp directory */
+
+/*!
  * \brief name of the class.cache file
  */
 define("CLASS_CACHE", "{$this->vars['class_cache']}"); /* name of the class cache */
