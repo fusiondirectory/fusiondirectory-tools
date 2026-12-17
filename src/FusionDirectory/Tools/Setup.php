@@ -698,17 +698,15 @@ class Setup extends Cli\LdapApplication
 
 require_once('variables_common.inc');
 
-if (!defined("CONFIG_DIR")) {
-  define("CONFIG_DIR", "{$this->vars['fd_config_dir']}/"); /* FusionDirectory etc path */
-}
+/*!
+ * \brief Path for FusionDirectory configuration directory
+ */
+define("CONFIG_DIR", "{$this->vars['fd_config_dir']}/"); /* FusionDirectory etc path */
 
 /*!
- * \brief Allow setting the config file in the apache configuration
- *   e.g.  SetEnv CONFIG_FILE fusiondirectory.conf 1.0
+ * \brief Path for FusionDirectory configuration file
  */
-if (!defined("CONFIG_FILE")) {
-  define("CONFIG_FILE", "{$this->vars['config_file']}"); /* FusionDirectory filename */
-}
+define("CONFIG_FILE", "{$this->vars['config_file']}"); /* FusionDirectory filename */
 
 /*!
  * \brief Path for smarty3 libraries
