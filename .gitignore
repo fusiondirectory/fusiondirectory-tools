@@ -1,7 +1,5 @@
 .directory
-
-.idea/fusiondirectory-tools.iml
-.idea/modules.xml
-.idea/php.xml
-.idea/vcs.xml
-.idea/.gitignore
++*.phar
++*.sig
++tools/*.phar
++tools/*.sig
