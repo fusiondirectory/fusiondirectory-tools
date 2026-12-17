@@ -1,5 +1,5 @@
 .directory
-+*.phar
-+*.sig
-+tools/*.phar
-+tools/*.sig
+*.phar
+*.sig
+tools/*.phar
+tools/*.sig
