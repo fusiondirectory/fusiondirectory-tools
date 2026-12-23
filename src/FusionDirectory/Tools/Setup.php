@@ -483,17 +483,58 @@ class Setup extends Cli\LdapApplication
 
   /**
    * Add the FusionDirectory's admin account
-   * @param array<string,array<string>> $config
-   * @param array<int,string> $peopleBranches
-   * @param array<int,string> $roles
+   * @param string $password
+   * @param string $configuredMethod
    */
+  protected function hashLdapAdminPassword (string $password, string $configuredMethod): string
+  {
+    $method = strtolower($configuredMethod);
+
+    if ($method === 'argon2') {
+      if (!defined('PASSWORD_ARGON2ID')) {
+        throw new Exception('Argon2 password hashing is not available');
+      }
+      return '{ARGON2}' . password_hash($password, PASSWORD_ARGON2ID);
+    }
+
+    if ($method === 'ssha512') {
+      $salt = random_bytes(8);
+      return '{SSHA512}' . base64_encode(hash('sha512', $password . $salt, TRUE) . $salt);
+    }
+
+    if ($method === 'ssha') {
+      $salt = random_bytes(4);
+      return '{SSHA}' . base64_encode(hash('sha1', $password . $salt, TRUE) . $salt);
+    }
+
+    throw new Exception('Unsupported password hash method: ' . $configuredMethod);
+  }
+
   protected function addLdapAdmin (array $config, array $peopleBranches, array $roles): void
   {
     $attr = ($config['fdAccountPrimaryAttribute'][0] ?? 'uid');
 
+    $forcePasswordHash = (isset($config['fdForcePasswordDefaultHash'][0]) &&
+      ($config['fdForcePasswordDefaultHash'][0] === 'TRUE'));
+    $defaultPasswordHash = strtolower($config['fdPasswordDefaultHash'][0] ?? '');
+    if (!$forcePasswordHash && ($defaultPasswordHash === '' ||
+        !in_array($defaultPasswordHash, ['argon2', 'ssha512', 'ssha'], TRUE))) {
+      $defaultPasswordHash = defined('PASSWORD_ARGON2ID') ? 'argon2' : 'ssha512';
+    }
+
+    if ($forcePasswordHash && !in_array($defaultPasswordHash, ['argon2', 'ssha512', 'ssha'], TRUE)) {
+      echo 'Error: refusing to create the administrator account because the forced password hash ' .
+        $defaultPasswordHash . ' is not supported by fusiondirectory-setup.' . "\n";
+      return;
+    }
+    if ($forcePasswordHash && ($defaultPasswordHash === 'argon2') && !defined('PASSWORD_ARGON2ID')) {
+      echo "Error: refusing to create the administrator account because Argon2 password hashing is not available.\n";
+      return;
+    }
+
     if (isset($config['fdForcePasswordDefaultHash'][0]) && isset($config['fdPasswordDefaultHash'][0])) {
-      if (($config['fdForcePasswordDefaultHash'][0] === 'TRUE') && (strtolower($config['fdPasswordDefaultHash'][0]) !== 'ssha')) {
-        echo 'Warning: Administator password will be hashed with ssha instead of forced default ' . $config['fdPasswordDefaultHash'][0] . "\n";
+      if ($forcePasswordHash && ($defaultPasswordHash !== 'ssha')) {
+        echo 'Using forced password hash ' . $defaultPasswordHash . "\n";
       }
     }
 
@@ -533,10 +574,12 @@ class Setup extends Cli\LdapApplication
         return;
       }
 
-      /* FIXME: Directly call FD code here? (either to hash password, or even to create user) */
-      $salt         = substr(pack('h*', md5((string)random_int(0, PHP_INT_MAX))), 0, 8);
-      $salt         = substr(pack('H*', sha1($salt . $fdAdminPwd)), 0, 4);
-      $hashedPasswd = '{SSHA}' . base64_encode(pack('H*', sha1($fdAdminPwd . $salt)) . $salt);
+      try {
+        $hashedPasswd = $this->hashLdapAdminPassword($fdAdminPwd, $defaultPasswordHash);
+      } catch (Exception $error) {
+        echo 'Error: ' . $error->getMessage() . "\n";
+        return;
+      }
       $obj          = [
         'cn'           => 'System Administrator',
         'givenname'    => 'System',
