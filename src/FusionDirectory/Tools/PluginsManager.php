@@ -21,7 +21,9 @@
 
 namespace FusionDirectory\Tools;
 
-use FusionDirectory\{Cli, Ldap, Ldap\Exception};
+use FusionDirectory\Integrator\Cli;
+use FusionDirectory\Integrator\Ldap;
+use FusionDirectory\Integrator\Ldap\Exception;
 use FilesystemIterator;
 use PharData;
 use RuntimeException;
