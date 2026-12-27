@@ -21,9 +21,9 @@
 
 namespace FusionDirectory\Tools;
 
-use FusionDirectory\Cli;
-use FusionDirectory\Ldap;
-use FusionDirectory\Ldap\Exception;
+use FusionDirectory\Integrator\Cli;
+use FusionDirectory\Integrator\Ldap;
+use FusionDirectory\Integrator\Ldap\Exception;
 
 class InsertSchema extends Cli\LdapApplication
 {

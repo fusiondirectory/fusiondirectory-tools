@@ -21,9 +21,9 @@
 
 namespace FusionDirectory\Tools;
 
-use FusionDirectory\Ldap;
-use FusionDirectory\Cli;
-use FusionDirectory\Ldap\Exception;
+use FusionDirectory\Integrator\Ldap;
+use FusionDirectory\Integrator\Cli;
+use FusionDirectory\Integrator\Ldap\Exception;
 use SodiumException;
 
 /**
@@ -1830,6 +1830,7 @@ class Migration extends Cli\LdapApplication
         $result = $this->ldap->add($dn, $attrs);
         $result->assert();
       } catch (Exception $e) {
+        // @phpstan-ignore variable.undefined
         echo "Failed to add $dn:" . $e->getMessage() . "\n";
       }
     }

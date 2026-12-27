@@ -22,8 +22,8 @@
 namespace FusionDirectory\Tools;
 
 use FilesystemIterator;
-use FusionDirectory\Cli;
-use FusionDirectory\Ldap\Exception;
+use FusionDirectory\Integrator\Cli;
+use FusionDirectory\Integrator\Ldap\Exception;
 use MongoDB\Driver\Command;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
