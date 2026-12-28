@@ -20,7 +20,8 @@
   Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.
 */
 
-require '/usr/share/php/FusionDirectory/autoloader.php';
+require '/usr/share/php/FusionDirectory/Integrator/autoloader.php';
+require '/usr/share/php/FusionDirectory/Tools/autoloader.php';
 
 $application = new FusionDirectory\Tools\Migration();
 
