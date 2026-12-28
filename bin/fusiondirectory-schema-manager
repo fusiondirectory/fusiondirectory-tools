@@ -23,6 +23,6 @@
 require '/usr/share/php/FusionDirectory/Integrator/autoloader.php';
 require '/usr/share/php/FusionDirectory/Tools/autoloader.php';
 
-$application = new InsertSchema();
+$application = new FusionDirectory\Tools\InsertSchema();
 
 $application->run($argv);
